@@ -145,18 +145,35 @@ class QuickAction extends StatelessWidget {
   }
 }
 
-/// Floating, rounded, frosted-glass bar. Used for the viewer and reader
-/// toolbars so content shows softly through.
+/// Floating, rounded, translucent bar. With [blur] the content behind is
+/// frosted; leave it off over scrolling content (a live blur re-renders
+/// every frame and makes scrolling stutter).
 class GlassBar extends StatelessWidget {
-  const GlassBar({super.key, required this.child, required this.color, this.borderColor, this.radius = Radii.lg});
+  const GlassBar({
+    super.key,
+    required this.child,
+    required this.color,
+    this.borderColor,
+    this.radius = Radii.lg,
+    this.blur = true,
+  });
   final Widget child;
   final Color color;
   final Color? borderColor;
   final double radius;
+  final bool blur;
 
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
+    final surface = DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: blur ? 0.82 : 0.95),
+        borderRadius: r,
+        border: Border.all(color: (borderColor ?? Colors.white).withValues(alpha: 0.18), width: 0.8),
+      ),
+      child: child,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
@@ -164,17 +181,7 @@ class GlassBar extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: r,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.82),
-              borderRadius: r,
-              border: Border.all(color: (borderColor ?? Colors.white).withValues(alpha: 0.18), width: 0.8),
-            ),
-            child: child,
-          ),
-        ),
+        child: blur ? BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: surface) : surface,
       ),
     );
   }

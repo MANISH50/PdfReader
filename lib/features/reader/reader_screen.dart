@@ -523,6 +523,7 @@ class ReaderScreenState extends ConsumerState<ReaderScreen> {
               bottom: false,
               minimum: const EdgeInsets.fromLTRB(Space.sm + 2, Space.xs + 2, Space.sm + 2, 0),
               child: GlassBar(
+                blur: false,
                 color: style.background,
                 borderColor: style.foreground,
                 child: MediaQuery.removePadding(context: context, removeTop: true, child: _appBar(style, theme, dark)),

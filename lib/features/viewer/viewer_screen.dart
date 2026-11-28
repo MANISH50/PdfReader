@@ -743,6 +743,14 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> with WidgetsBinding
             pageImageColorFilter: spec.filter,
             layoutPages: _s.mode == ReadingMode.continuous ? null : _layoutPages,
             pageAnchor: _s.mode == ReadingMode.continuous ? PdfPageAnchor.top : PdfPageAnchor.center,
+            // Momentum scrolling like other lists (the InteractiveViewer
+            // default stops a fling almost at once). Single-page mode keeps
+            // the default so its swipe-to-snap still works.
+            scrollPhysics:
+                _s.mode == ReadingMode.singlePage ? null : PdfViewerParams.getScrollPhysics(context),
+            // Pre-render further ahead so fast scrolling rarely shows blanks.
+            verticalCacheExtent: 2.0,
+            horizontalCacheExtent: 1.5,
             onViewerReady: _onViewerReady,
             onPageChanged: _onPageChanged,
             onGeneralTap: _onGeneralTap,
@@ -931,6 +939,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> with WidgetsBinding
           top: false,
           minimum: const EdgeInsets.fromLTRB(Space.sm + 2, 0, Space.sm + 2, Space.sm + 2),
           child: GlassBar(
+            blur: false,
             color: Theme.of(context).colorScheme.surfaceContainer,
             child: Material(
               type: MaterialType.transparency,
@@ -1011,6 +1020,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> with WidgetsBinding
       bottom: false,
       minimum: const EdgeInsets.fromLTRB(Space.sm + 2, Space.xs + 2, Space.sm + 2, 0),
       child: GlassBar(
+            blur: false,
         color: t.colorScheme.surfaceContainer,
         child: Theme(
           data: t.copyWith(

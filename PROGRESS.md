@@ -27,6 +27,7 @@ Feature work is on per-agent branches; paused agents keep their work and resume 
 4. One independent security review agent at the end, plus CI on GitHub Actions for emulator/iOS tests.
 
 - **v1.0.3**: Excel (.xlsx) and CSV/TSV open as tables (`csv_parser.dart`, `xlsx_parser.dart`, `sheet_view.dart`; ZIP hardening shared with DOCX in `safe_zip.dart`). UI refresh: brand gradient (indigo → violet → pink) header, quick actions and file-type filter chips on Home, colour-coded file badges, gradient buttons/FAB, floating glass toolbars in viewer and reader, gradient Settings header, new app icon.
+- **v1.0.4**: Smoother PDF scrolling: momentum fling physics (`PdfViewerParams.getScrollPhysics`) in continuous/spread modes, larger pre-render cache extent, and no live backdrop blur on viewer/reader toolbars.
 
 ## Next
 - Final security check (lead): done — links confirm-only, release manifest has no network/storage permissions, backups off.
