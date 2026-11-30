@@ -120,6 +120,34 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('eraser removes what you tap or drag over; undo brings it back', (t) async {
+    await t.pumpWidget(harness());
+    await c.add(const ShapeAnnotation(id: 'a', page: 1, color: Color(0xFFFF0000), shape: ShapeKind.rectangle,
+        bounds: Rect.fromLTRB(20, 300, 80, 360), strokeWidth: 2));
+    await c.add(const InkAnnotation(id: 'b', page: 1, color: Color(0xFF000000), strokeWidth: 3, strokes: [
+      [Offset(150, 100), Offset(250, 100)]
+    ]));
+    await c.add(const ShapeAnnotation(id: 'c', page: 1, color: Color(0xFF00FF00), shape: ShapeKind.check,
+        bounds: Rect.fromLTRB(150, 40, 170, 60), strokeWidth: 2));
+    await t.tap(find.byKey(const ValueKey('tool-eraser')));
+    await t.pump();
+
+    // Tap inside the rectangle (pdf y 330 → view y 70).
+    await t.tapAt(const Offset(50, 70));
+    await t.pumpAndSettle();
+    expect(c.byId('a'), isNull);
+
+    // Drag across the ink stroke (view y 300) and the check mark (view y 350).
+    await t.dragFrom(const Offset(200, 280), const Offset(-40, 80));
+    await t.pumpAndSettle();
+    expect(c.annotations, isEmpty);
+
+    await t.tap(find.byKey(const ValueKey('toolbar-undo')));
+    await t.pumpAndSettle();
+    expect(c.annotations, hasLength(1));
+    await finish(t);
+  });
+
   testWidgets('read mode ignores pointers', (t) async {
     var viewerTaps = 0;
     await t.pumpWidget(harness(onBackgroundTap: () => viewerTaps++));

@@ -70,7 +70,7 @@ Step-by-step help for both phones is in **[INSTALL.md](INSTALL.md)**.
 - **Watermark, page numbers, header and footer** on every page.
 - **Reduce file size** (pages saved as images at Smallest / Balanced / Best quality).
 - Cover parts of a page with a white box.
-- Undo and redo.
+- **Eraser**: tap or drag over highlights, drawings, stamps, signatures or text boxes to remove them. Undo and redo.
 - Organize pages: move, rotate, delete, insert and extract pages.
 - Merge several PDFs. Split a PDF by page range.
 - **Create PDF**: from photos or images (reorder, rotate, A4 / Letter / fit), from Word, Excel, CSV, Markdown or text

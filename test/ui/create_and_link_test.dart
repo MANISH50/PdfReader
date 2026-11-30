@@ -16,6 +16,8 @@ void main() {
     final h = Harness();
     await h.pump(tester, Routes.home);
     expect(find.byKey(const Key('home.emptyLink')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('home.emptyCreate')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home.emptyCreate')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('create.images')), findsOneWidget);
@@ -29,8 +31,14 @@ void main() {
   testWidgets('Link dialog shows the full https address and refuses http', (tester) async {
     final h = Harness();
     await h.pump(tester, Routes.home);
+    await tester.ensureVisible(find.byKey(const Key('home.emptyLink')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home.emptyLink')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    // The dialog opens after an async clipboard read; wait for it.
+    for (var i = 0; i < 50 && find.byKey(const Key('link.open')).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
     final open = find.byKey(const Key('link.open'));
     expect(tester.widget<FilledButton>(open).onPressed, isNull);

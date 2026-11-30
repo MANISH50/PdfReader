@@ -56,7 +56,7 @@ class AnnotationLayer extends StatefulWidget {
   State<AnnotationLayer> createState() => AnnotationLayerState();
 }
 
-enum _Drag { none, draw, move, resize }
+enum _Drag { none, draw, move, resize, erase }
 
 @visibleForTesting
 class AnnotationLayerState extends State<AnnotationLayer> {
@@ -137,6 +137,8 @@ class AnnotationLayerState extends State<AnnotationLayer> {
         } else {
           c.select(hit?.id);
         }
+      case EditorTool.eraser:
+        _eraseAt(pdf);
       case EditorTool.note:
         final text = await showTextInputDialog(context, title: 'Note', hint: 'Write a note');
         if (text == null || text.trim().isEmpty) return;
@@ -232,10 +234,24 @@ class AnnotationLayerState extends State<AnnotationLayer> {
     tool.tool = EditorTool.select;
   }
 
+  /// Removes the topmost annotation under [pdf] (each removal is one undo step).
+  final Set<String> _erased = {};
+  void _eraseAt(Offset pdf) {
+    final hit = hitTestAll(_pageItems.where((a) => !_erased.contains(a.id)), pdf, _tolerancePt);
+    if (hit == null) return;
+    _erased.add(hit.id);
+    unawaited(widget.controller.remove(hit.id).whenComplete(() => _erased.remove(hit.id)));
+  }
+
   void _onPanStart(DragStartDetails d) {
     final pdf = _toPdf(d.localPosition);
     _start = pdf;
     final t = widget.tool.tool;
+    if (t == EditorTool.eraser) {
+      _drag = _Drag.erase;
+      _eraseAt(pdf);
+      return;
+    }
     if (t == EditorTool.select) {
       final handle = _handleAt(pdf);
       final sel = _selectedOnPage;
@@ -262,6 +278,8 @@ class AnnotationLayerState extends State<AnnotationLayer> {
   void _onPanUpdate(DragUpdateDetails d) {
     final pdf = _toPdf(d.localPosition);
     switch (_drag) {
+      case _Drag.erase:
+        _eraseAt(pdf);
       case _Drag.draw:
         _updateDrawPreview(pdf);
       case _Drag.move:
@@ -375,6 +393,7 @@ class AnnotationLayerState extends State<AnnotationLayer> {
               break;
           }
         case _Drag.none:
+        case _Drag.erase:
           break;
       }
     } finally {

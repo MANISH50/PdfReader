@@ -19,6 +19,7 @@ class EditingToolbar extends StatelessWidget {
     this.tools = const [
       EditorTool.none,
       EditorTool.select,
+      EditorTool.eraser,
       EditorTool.highlight,
       EditorTool.underline,
       EditorTool.strikeout,

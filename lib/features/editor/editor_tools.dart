@@ -6,6 +6,7 @@ import '../../core/models/annotation.dart';
 enum EditorTool {
   none,
   select,
+  eraser,
   highlight,
   underline,
   strikeout,
@@ -56,6 +57,7 @@ enum EditorTool {
   String get label => switch (this) {
         none => 'Read',
         select => 'Select',
+        eraser => 'Eraser (tap or drag over edits)',
         highlight => 'Highlight',
         underline => 'Underline',
         strikeout => 'Strike-through',
@@ -78,6 +80,7 @@ enum EditorTool {
   IconData get icon => switch (this) {
         none => Icons.pan_tool_outlined,
         select => Icons.near_me_outlined,
+        eraser => Icons.cleaning_services_outlined,
         highlight => Icons.border_color_outlined,
         underline => Icons.format_underlined,
         strikeout => Icons.format_strikethrough,
