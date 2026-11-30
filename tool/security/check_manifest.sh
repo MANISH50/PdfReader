@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Fails if a built APK requests network/storage/tracking permissions or is debuggable.
+# Fails if a built APK requests extra network/storage/tracking permissions or is debuggable.
+# INTERNET is allowed (only for the user-confirmed "Open from link" download).
 # Usage: tool/security/check_manifest.sh build/app/outputs/flutter-apk/app-release.apk
 set -euo pipefail
 
@@ -14,7 +15,7 @@ if [ -z "$AAPT" ]; then
 fi
 [ -x "$AAPT" ] || { echo "aapt not found (set AAPT)" >&2; exit 2; }
 
-FORBIDDEN_RE='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|CHANGE_WIFI_STATE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL_STORAGE|READ_MEDIA_[A-Z_]+|ACCESS_MEDIA_LOCATION|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION|CAMERA|RECORD_AUDIO|READ_CONTACTS|READ_PHONE_STATE|READ_SMS|SYSTEM_ALERT_WINDOW|BLUETOOTH[A-Z_]*|NEARBY_WIFI_DEVICES)$|com\.google\.android\.gms\.permission\.AD_ID'
+FORBIDDEN_RE='android\.permission\.(ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|CHANGE_WIFI_STATE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL_STORAGE|READ_MEDIA_[A-Z_]+|ACCESS_MEDIA_LOCATION|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION|CAMERA|RECORD_AUDIO|READ_CONTACTS|READ_PHONE_STATE|READ_SMS|SYSTEM_ALERT_WINDOW|BLUETOOTH[A-Z_]*|NEARBY_WIFI_DEVICES)$|com\.google\.android\.gms\.permission\.AD_ID'
 
 perms="$("$AAPT" dump permissions "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p")"
 echo "Permissions in $(basename "$APK"):"

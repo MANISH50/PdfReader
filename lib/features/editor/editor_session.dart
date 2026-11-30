@@ -82,8 +82,14 @@ class EditorSession {
   Future<void> _requestSignature() async {
     final ctx = _context;
     if (ctx == null || !ctx.mounted) return;
-    final id = await pickSignature(ctx, signatures);
-    if (id != null) tool.signatureId = id;
+    final initials = tool.tool == EditorTool.initials;
+    final id = await pickSignature(ctx, signatures, initials: initials);
+    if (id == null) return;
+    if (initials) {
+      tool.initialsId = id;
+    } else {
+      tool.signatureId = id;
+    }
   }
 
   /// Adds a highlight/underline/strike-out for the viewer's current text

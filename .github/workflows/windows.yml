@@ -1,0 +1,53 @@
+name: Windows build
+
+on:
+  push:
+    branches: [ccr-99e72dc4-o7vqpf, main]
+    paths-ignore: ['**.md', 'release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Offline/privacy source check
+        run: flutter test test/security/no_network_test.dart
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Package zip
+        shell: pwsh
+        run: |
+          $out = "build/windows/x64/runner/Release"
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.md $out -ErrorAction SilentlyContinue
+          Compress-Archive -Path "$out/*" -DestinationPath PdfReader-windows-x64.zip
+          (Get-FileHash PdfReader-windows-x64.zip -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii PdfReader-windows-x64.zip.sha256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PdfReader-windows-x64
+          path: |
+            PdfReader-windows-x64.zip
+            PdfReader-windows-x64.zip.sha256
+          retention-days: 30

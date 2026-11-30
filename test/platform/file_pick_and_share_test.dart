@@ -50,6 +50,8 @@ class _FakePicker implements FilePickerApi {
   }
 
   @override
+  Future<List<PlatformFile>> pickImages() async => toPick;
+  @override
   Future<List<PlatformFile>> pickAny() async {
     lastMultiple = false;
     return toPick;

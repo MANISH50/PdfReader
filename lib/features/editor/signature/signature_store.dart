@@ -16,26 +16,33 @@ class SignatureStore {
   static final _idRe = RegExp(r'^[a-z0-9]{4,64}$');
   static bool isValidId(String id) => _idRe.hasMatch(id);
 
+  /// Initials share the folder; their ids carry this prefix (plain ids are a
+  /// base-36 timestamp, which won't start with 'z' for centuries).
+  static const initialsPrefix = 'zini';
+  static bool isInitials(String id) => id.startsWith(initialsPrefix);
+
   File fileFor(String id) {
     if (!isValidId(id)) throw ArgumentError.value(id, 'id', 'invalid signature id');
     return File(p.join(dir.path, '$id.png'));
   }
 
-  Future<List<String>> list() async {
+  Future<List<String>> list({bool? initials}) async {
     if (!await dir.exists()) return [];
     final out = <(String, DateTime)>[];
     await for (final e in dir.list()) {
       if (e is! File || p.extension(e.path) != '.png') continue;
       final id = p.basenameWithoutExtension(e.path);
-      if (isValidId(id)) out.add((id, (await e.stat()).modified));
+      if (!isValidId(id)) continue;
+      if (initials != null && isInitials(id) != initials) continue;
+      out.add((id, (await e.stat()).modified));
     }
     out.sort((a, b) => b.$2.compareTo(a.$2));
     return [for (final e in out) e.$1];
   }
 
   /// Saves PNG bytes atomically; returns the new signature id.
-  Future<String> save(Uint8List png) async {
-    final id = newAnnotationId();
+  Future<String> save(Uint8List png, {bool initials = false}) async {
+    final id = initials ? '$initialsPrefix${newAnnotationId()}' : newAnnotationId();
     final f = fileFor(id);
     await f.parent.create(recursive: true);
     final tmp = File('${f.path}.tmp');

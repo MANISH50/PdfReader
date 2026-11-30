@@ -1,3 +1,4 @@
+import '../create/create_flow.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -758,6 +759,12 @@ class ReaderScreenState extends ConsumerState<ReaderScreen> {
                 tooltip: 'Text size and page colour',
                 icon: const Icon(Icons.text_fields_rounded),
                 onPressed: () => _showTextOptions(theme),
+              ),
+              IconButton(
+                key: const Key('reader.savePdf'),
+                tooltip: 'Save as PDF',
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                onPressed: _doc == null ? null : () => convertDocumentToPdf(context, ref, widget.document, parsed: _doc),
               ),
               IconButton(
                 key: const Key('reader.share'),

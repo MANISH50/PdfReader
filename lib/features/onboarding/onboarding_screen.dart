@@ -83,7 +83,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     title: 'Your PDFs, private by design',
                     subtitle: 'PdfReader works entirely on this device.',
                     points: [
-                      (Icons.wifi_off_rounded, 'Fully offline — the app has no internet access'),
+                      (Icons.wifi_off_rounded, 'Reads offline — goes online only to download a link you open'),
                       (Icons.block_rounded, 'No ads, no tracking, no analytics'),
                       (Icons.person_off_outlined, 'No account or sign-in, ever'),
                       (Icons.phonelink_lock_rounded, 'Your files never leave your device'),

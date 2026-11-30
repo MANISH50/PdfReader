@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/commands/undo_stack.dart';
+import '../../../core/models/annotation.dart';
 import '../annotation_controller.dart';
+import '../model/annotation_ops.dart' show rotateSignature;
 import '../editor_tools.dart';
 import '../../../ui/design_system/tokens.dart';
 
@@ -28,6 +30,11 @@ class EditingToolbar extends StatelessWidget {
       EditorTool.line,
       EditorTool.arrow,
       EditorTool.signature,
+      EditorTool.initials,
+      EditorTool.date,
+      EditorTool.check,
+      EditorTool.cross,
+      EditorTool.dot,
     ],
     this.onSignatureTool,
   });
@@ -71,6 +78,20 @@ class EditingToolbar extends StatelessWidget {
                     onPressed: undo.canRedo ? () => unawaited(undo.redo()) : null,
                     icon: const Icon(Icons.redo),
                   ),
+                  if (selected is SignatureAnnotation && current == EditorTool.select) ...[
+                    IconButton(
+                      key: const ValueKey('toolbar-rotate-left'),
+                      tooltip: 'Rotate left',
+                      onPressed: () => unawaited(controller.update(rotateSignature(selected, -15), label: 'Rotate')),
+                      icon: const Icon(Icons.rotate_left),
+                    ),
+                    IconButton(
+                      key: const ValueKey('toolbar-rotate-right'),
+                      tooltip: 'Rotate right',
+                      onPressed: () => unawaited(controller.update(rotateSignature(selected, 15), label: 'Rotate')),
+                      icon: const Icon(Icons.rotate_right),
+                    ),
+                  ],
                   if (selected != null && current == EditorTool.select)
                     IconButton(
                       key: const ValueKey('toolbar-delete'),
@@ -98,7 +119,7 @@ class EditingToolbar extends StatelessWidget {
                       max: 12,
                       onChanged: (v) => tool.strokeWidth = v,
                     ),
-                  if (current == EditorTool.textBox)
+                  if (current == EditorTool.textBox || current == EditorTool.date)
                     _SizeButton(
                       icon: Icons.format_size,
                       tooltip: 'Font size',
@@ -119,7 +140,7 @@ class EditingToolbar extends StatelessWidget {
                       onPressed: () async {
                         tool.tool = t;
                         if (t != EditorTool.select) controller.select(null);
-                        if (t == EditorTool.signature) await onSignatureTool?.call();
+                        if (t == EditorTool.signature || t == EditorTool.initials) await onSignatureTool?.call();
                       },
                       icon: Icon(t.icon),
                     ),

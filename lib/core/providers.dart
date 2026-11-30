@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/editor/engine/pdfrx_page_editor.dart';
 import '../features/editor/save/file_save_service.dart';
 import '../features/editor/signature/signature_store.dart';
+import '../platform/desktop_incoming_service.dart';
 import '../platform/file_pick_service_impl.dart';
 import '../platform/incoming_file_service_impl.dart';
 import '../platform/platform_services.dart';
 import '../features/export/exporters.dart';
 import '../platform/share_service_impl.dart';
+import '../platform/url_fetch_service.dart';
 import 'export/exporter.dart';
 import 'models/app_settings.dart';
 import 'pdf/document_service.dart';
@@ -36,12 +38,23 @@ final saveServiceProvider = Provider<SaveService>((ref) => FileSaveService(ref.w
 // Export agent:
 final exportersProvider = Provider<List<Exporter>>(buildExporters);
 // Platform agent:
+/// Command-line arguments (desktop "Open with"); overridden in main.
+final launchArgsProvider = Provider<List<String>>((ref) => const []);
+
 final incomingFileServiceProvider = Provider<IncomingFileService>((ref) {
+  if (isDesktopPlatform) {
+    final d = DesktopIncomingFileService(ref.watch(launchArgsProvider));
+    ref.onDispose(d.dispose);
+    return d;
+  }
   final s = ChannelIncomingFileService(inboxPath: ref.watch(appDirsProvider).inbox.path);
   ref.onDispose(s.dispose);
   return s;
 });
-final shareServiceProvider = Provider<ShareService>((ref) => SharePlusShareService());
+final shareServiceProvider = Provider<ShareService>(
+    (ref) => isDesktopPlatform ? DesktopShareService(ref.watch(filePickServiceProvider)) : SharePlusShareService());
+final urlFetchServiceProvider =
+    Provider((ref) => UrlFetchService(inboxPath: ref.watch(appDirsProvider).inbox.path));
 final filePickServiceProvider = Provider<FilePickService>(
     (ref) => PluginFilePickService(inboxPath: ref.watch(appDirsProvider).inbox.path));
 

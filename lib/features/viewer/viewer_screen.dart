@@ -631,7 +631,29 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> with WidgetsBinding
   // ------------------------------------------------------------------- build
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true): _openSearch,
+          const SingleActivator(LogicalKeyboardKey.escape): () {
+            if (_searchOpen) _closeSearch();
+          },
+          const SingleActivator(LogicalKeyboardKey.equal, control: true): () =>
+              unawaited(_readyController?.zoomUp()),
+          const SingleActivator(LogicalKeyboardKey.numpadAdd, control: true): () =>
+              unawaited(_readyController?.zoomUp()),
+          const SingleActivator(LogicalKeyboardKey.minus, control: true): () =>
+              unawaited(_readyController?.zoomDown()),
+          const SingleActivator(LogicalKeyboardKey.numpadSubtract, control: true): () =>
+              unawaited(_readyController?.zoomDown()),
+          const SingleActivator(LogicalKeyboardKey.digit0, control: true): () {
+            if (_readyController != null) _applyFit(_defaultFitForMode);
+          },
+          const SingleActivator(LogicalKeyboardKey.keyW, control: true): () => Navigator.maybePop(context),
+        },
+        child: Focus(autofocus: true, child: _buildScreen(context)),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     switch (_phase) {
       case _Phase.loading:

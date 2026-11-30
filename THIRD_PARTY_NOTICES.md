@@ -34,6 +34,9 @@ In the app: **Settings** ▸ **Licenses**.
 | [crypto](https://pub.dev/packages/crypto) | 3.0.x | BSD-3-Clause | File hashes |
 | [markdown](https://pub.dev/packages/markdown) | 7.3.0 | BSD-3-Clause | Parsing Markdown files for the reader |
 | [xml](https://pub.dev/packages/xml) | 7.1.0 | MIT | Reading Word (.docx) documents |
+| [desktop_drop](https://pub.dev/packages/desktop_drop) | 0.8.0 | Apache-2.0 | Drag and drop files onto the desktop window |
+| [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) (Regular, Bold) | — | SIL OFL 1.1 | Text in created PDFs |
+| [Dancing Script](https://github.com/googlefonts/DancingScript), [Great Vibes](https://github.com/googlefonts/great-vibes), [Caveat](https://github.com/googlefonts/caveat) | — | SIL OFL 1.1 | Typed signatures |
 
 Also: `url_launcher` (BSD-3), `wakelock_plus` (BSD-3), `pdfium_dart` (MIT), `ffi` (BSD-3). Full list with versions: in-app Licenses page and `pubspec.lock`.
 

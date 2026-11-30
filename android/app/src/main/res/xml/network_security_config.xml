@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PdfReader makes no network requests. Deny cleartext everywhere and trust
-     only system CAs (never user-installed CAs), in case any code ever tries. -->
+<!-- Only "Open from link" uses the network. HTTPS only (no cleartext), and
+     trust only system CAs (never user-installed CAs). -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>

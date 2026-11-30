@@ -10,6 +10,8 @@ import 'package:pdfreader/core/pdf/page_editor.dart';
 import 'package:pdfreader/features/editor/engine/pdfium_native.dart';
 import 'package:pdfreader/features/editor/engine/pdfrx_page_editor.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:pdfreader/features/editor/model/annotation_ops.dart' show rotateSignature, rotatedBounds;
+import 'package:pdfreader/features/editor/signature/signature_image.dart';
 
 import 'pdf_fixtures.dart';
 
@@ -50,6 +52,7 @@ void main() {
   setUpAll(() async => pdfrxInitialize());
 
   final editor = PdfrxPageEditor();
+  fillAndSignTests();
 
   test('rebuild reorders, deletes and rotates', () async {
     final src = await open(await makePdf(3));
@@ -210,5 +213,62 @@ void main() {
     await expectLater(
         NativePdf.read(Uint8List.fromList(List.filled(100, 7)), null, isLoaded), throwsA(isA<PdfException>()));
     await lock.dispose();
+  });
+}
+
+void fillAndSignTests() {
+  final sig = img.Image(width: 40, height: 20, numChannels: 4)..clear(img.ColorRgba8(255, 0, 0, 255));
+  final png = Uint8List.fromList(img.encodePng(sig));
+  final flattener = PdfrxPageEditor(loadSignature: (id) async => png);
+
+  test('stamps (check, cross, dot) and a 90° rotated signature flatten', () async {
+    final src = await open(await makePdf(1));
+    final out = await open(await flattener.flatten(src, const [
+      ShapeAnnotation(id: 'c', page: 1, color: Color(0xFF000000), shape: ShapeKind.cross,
+          bounds: Rect.fromLTRB(100, 100, 140, 140), strokeWidth: 3),
+      ShapeAnnotation(id: 'd', page: 1, color: Color(0xFF0000FF), shape: ShapeKind.dot,
+          bounds: Rect.fromLTRB(200, 100, 220, 120), strokeWidth: 1),
+      ShapeAnnotation(id: 'k', page: 1, color: Color(0xFF000000), shape: ShapeKind.check,
+          bounds: Rect.fromLTRB(300, 100, 340, 140), strokeWidth: 3),
+      // 80x20 box rotated 90° → occupies x 330..350, y 460..540.
+      SignatureAnnotation(id: 'g', page: 1, color: Color(0xFF000000),
+          bounds: Rect.fromLTRB(300, 490, 380, 510), signatureId: 'x', rotation: 90),
+    ]));
+    final p = await renderPage(out, 1);
+    expect(p(120, 120)[0], lessThan(80)); // cross centre inked
+    expect(p(210, 110)[0], greaterThan(200)); // dot is blue (B high)
+    expect(p(210, 110)[2], lessThan(80));
+    expect(p(340, 530)[2], greaterThan(200)); // rotated signature, upper part
+    expect(p(340, 530)[1], lessThan(80));
+    expect(p(305, 500), [255, 255, 255, 255]); // unrotated left end now empty
+    await out.dispose();
+    await src.dispose();
+  });
+
+  test('rotation survives JSON and snaps to 15°', () {
+    const a = SignatureAnnotation(id: 'g', page: 1, color: Color(0xFF000000),
+        bounds: Rect.fromLTRB(0, 0, 80, 20), signatureId: 'x');
+    final r = rotateSignature(rotateSignature(a, 15), 17);
+    expect(r.rotation, 30);
+    final back = Annotation.fromJson(r.toJson()) as SignatureAnnotation;
+    expect(back.rotation, 30);
+    expect((Annotation.fromJson(a.toJson()) as SignatureAnnotation).rotation, 0);
+    expect(rotatedBounds(const Rect.fromLTRB(0, 0, 80, 20), 90).width, closeTo(20, 0.001));
+    final stamp = Annotation.fromJson(const ShapeAnnotation(id: 's', page: 1, color: Color(0xFF000000),
+            shape: ShapeKind.check, bounds: Rect.fromLTRB(0, 0, 10, 10), strokeWidth: 2)
+        .toJson()) as ShapeAnnotation;
+    expect(stamp.shape, ShapeKind.check);
+  });
+
+  test('signature from photo removes a white background and crops', () {
+    final photo = img.Image(width: 200, height: 100)..clear(img.ColorRgb8(245, 245, 240));
+    img.fillRect(photo, x1: 50, y1: 40, x2: 150, y2: 60, color: img.ColorRgb8(20, 30, 90));
+    final out = img.decodePng(signatureFromPhoto(Uint8List.fromList(img.encodeJpg(photo, quality: 95)))!)!;
+    expect(out.width, lessThan(120));
+    expect(out.height, lessThan(40));
+    expect(out.getPixel(0, 0).a, 0); // background transparent
+    expect(out.getPixel(out.width ~/ 2, out.height ~/ 2).a, greaterThan(200)); // ink kept
+    final blank = img.Image(width: 50, height: 50)..clear(img.ColorRgb8(255, 255, 255));
+    expect(signatureFromPhoto(Uint8List.fromList(img.encodePng(blank))), isNull);
   });
 }

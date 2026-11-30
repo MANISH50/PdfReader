@@ -42,10 +42,17 @@ String stripComments(String src) {
   return noBlock.split('\n').map((l) => l.trimLeft().startsWith('//') ? '' : l).join('\n');
 }
 
+/// The single file allowed to download (user-confirmed "Open from link").
+/// It may use HttpClient and DNS lookup, nothing else from the list.
+const fetchFile = 'lib/platform/url_fetch_service.dart';
+const fetchAllowed = {'dart:io HttpClient', 'DNS lookup'};
+
 List<String> scanSource(String path, String src) {
   final code = stripComments(src);
   final hits = <String>[];
+  final isFetch = path.replaceAll('\\', '/') == fetchFile;
   forbiddenSource.forEach((name, re) {
+    if (isFetch && fetchAllowed.contains(name)) return;
     if (re.hasMatch(code)) hits.add('$path: $name');
   });
   if (launcherImport.hasMatch(code) && !code.contains('LinkPolicy.decide')) {
@@ -75,6 +82,8 @@ void main() {
         scanSource('lib/core/security/link_opener.dart',
             "import 'package:url_launcher/url_launcher.dart';\nfinal d = LinkPolicy.decide(uri: u);"),
         isEmpty);
+    expect(scanSource(fetchFile, 'final c = HttpClient(); InternetAddress.lookup(h);'), isEmpty);
+    expect(scanSource(fetchFile, 'WebSocket.connect(u);'), isNotEmpty);
     expect(scanSource('lib/a.dart', '// no HttpClient here\n/* nor WebSocket */\nfinal s = "https://x";'), isEmpty);
     expect(lockPackages('packages:\n  firebase_core:\n    dependency: direct\n'), ['firebase_core']);
   });
@@ -104,10 +113,10 @@ void main() {
     }
   });
 
-  test('main AndroidManifest requests no network or storage permissions', () {
+  test('main AndroidManifest requests only INTERNET (for Open from link), no storage permissions', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     for (final perm in [
-      'INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE',
+      'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE',
       'MANAGE_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO', 'QUERY_ALL_PACKAGES',
       'REQUEST_INSTALL_PACKAGES', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'CAMERA', 'RECORD_AUDIO',
       'READ_CONTACTS', 'READ_PHONE_STATE', 'AD_ID',

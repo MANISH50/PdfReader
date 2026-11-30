@@ -130,6 +130,23 @@ void paintAnnotation(Canvas canvas, Annotation a, SignatureImageCache? images) {
               ..lineTo(to.dx, to.dy)
               ..lineTo(w2.dx, w2.dy), paint);
           }
+        case ShapeKind.check:
+        case ShapeKind.cross:
+        case ShapeKind.dot:
+          final r = normalizeRect(bounds);
+          Offset at(Offset u) => Offset(r.left + u.dx * r.width, r.top + u.dy * r.height);
+          if (shape == ShapeKind.dot) {
+            canvas.drawCircle(r.center, math.min(r.width, r.height) / 2, Paint()..color = color);
+          } else {
+            final lines = shape == ShapeKind.check ? [kCheckStamp] : kCrossStamp;
+            for (final l in lines) {
+              final path = Path()..moveTo(at(l.first).dx, at(l.first).dy);
+              for (final u in l.skip(1)) {
+                path.lineTo(at(u).dx, at(u).dy);
+              }
+              canvas.drawPath(path, paint);
+            }
+          }
       }
     case TextBoxAnnotation(:final bounds, :final text, :final fontSize, :final color):
       final r = normalizeRect(bounds);
@@ -154,9 +171,16 @@ void paintAnnotation(Canvas canvas, Annotation a, SignatureImageCache? images) {
         y += fontSize * kTextBoxLineHeight;
       }
       canvas.restore();
-    case SignatureAnnotation(:final bounds, :final signatureId):
+    case SignatureAnnotation(:final bounds, :final signatureId, :final rotation):
       final r = normalizeRect(bounds);
       final img = images?.get(signatureId);
+      canvas.save();
+      if (rotation != 0) {
+        // y-up canvas: visual clockwise = negative math angle.
+        canvas.translate(r.center.dx, r.center.dy);
+        canvas.rotate(-rotation * math.pi / 180);
+        canvas.translate(-r.center.dx, -r.center.dy);
+      }
       if (img == null) {
         canvas.drawRect(
             r,
@@ -164,9 +188,9 @@ void paintAnnotation(Canvas canvas, Annotation a, SignatureImageCache? images) {
               ..style = PaintingStyle.stroke
               ..strokeWidth = 0.75
               ..color = const Color(0x66000000));
+        canvas.restore();
         return;
       }
-      canvas.save();
       canvas.translate(r.left, r.bottom);
       canvas.scale(1, -1);
       canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),

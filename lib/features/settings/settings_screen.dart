@@ -394,7 +394,7 @@ class _PrivacyCard extends StatelessWidget {
     final t = Theme.of(context);
     final s = t.colorScheme;
     const items = [
-      (Icons.wifi_off_rounded, 'No internet permission', 'PdfReader cannot connect to the internet at all.'),
+      (Icons.wifi_off_rounded, 'Offline reading', 'PdfReader goes online only when you open a link, to download that one file over HTTPS.'),
       (Icons.analytics_outlined, 'No analytics or tracking', 'No usage data, crash reports or ads.'),
       (Icons.phonelink_lock_rounded, 'Files never leave this device', 'Only you decide what to share.'),
     ];

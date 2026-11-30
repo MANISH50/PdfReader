@@ -83,9 +83,17 @@ class DefaultAppInfo {
   static DefaultAppInfo desktop(TargetPlatform platform) => DefaultAppInfo(
         platform: platform,
         headline: 'Open PDFs with PdfReader',
-        steps: const [
-          DefaultAppStep('Open from PdfReader', 'Use the Open button to pick PDFs with the system dialog.'),
-        ],
+        steps: platform == TargetPlatform.windows
+            ? const [
+                DefaultAppStep('Right-click a PDF', 'In File Explorer, right-click any PDF ▸ "Open with" ▸ '
+                    '"Choose another app".'),
+                DefaultAppStep('Choose PdfReader', 'Pick PdfReader (or "Choose an app on your PC" and select '
+                    'PdfReader.exe), then tick "Always use this app".'),
+                DefaultAppStep('Or drag and drop', 'Drop PDFs or documents onto the PdfReader window.'),
+              ]
+            : const [
+                DefaultAppStep('Open from PdfReader', 'Use the Open button, or drop files onto the window.'),
+              ],
       );
 }
 

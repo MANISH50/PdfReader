@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../app_router.dart';
 import '../core/models/document_ref.dart';
 import '../core/pdf/document_service.dart';
 import '../core/providers.dart';
+import 'desktop_incoming_service.dart';
 import 'incoming_file_service_impl.dart';
 import 'platform_services.dart';
 
@@ -143,5 +145,12 @@ class _IncomingFileListenerState extends ConsumerState<IncomingFileListener> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    final service = ref.read(incomingFileServiceProvider);
+    if (service is! DesktopIncomingFileService) return widget.child;
+    return DropTarget(
+      onDragDone: (d) => service.addDropped(d.files.map((f) => f.path)),
+      child: widget.child,
+    );
+  }
 }

@@ -30,6 +30,9 @@ abstract interface class FilePickService {
   /// The file is sniffed on import; unsupported files are refused there.
   Future<List<String>> pickDocuments();
 
+  /// Pick one or more images (JPG/PNG/WebP...) for "Create PDF".
+  Future<List<String>> pickImages();
+
   /// Lets the user choose where to save (SAF create document / iOS export).
   /// Returns the destination description, or null if cancelled.
   Future<String?> saveAs(String sourcePath, {required String suggestedName});

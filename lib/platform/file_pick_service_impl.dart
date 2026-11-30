@@ -23,6 +23,7 @@ abstract interface class FilePickerApi {
 
   /// One file of any type (sniffed after import).
   Future<List<PlatformFile>> pickAny();
+  Future<List<PlatformFile>> pickImages();
   Future<Uri?> saveFile({required String fileName, required Uint8List bytes, required String mimeType});
   Future<void> clearTemporaryFiles();
 }
@@ -46,6 +47,9 @@ class _PluginFilePickerApi implements FilePickerApi {
     final f = await FilePicker.pickFile(type: FileType.any);
     return f == null ? const [] : [f];
   }
+
+  @override
+  Future<List<PlatformFile>> pickImages() => FilePicker.pickFiles(type: FileType.image);
 
   @override
   Future<Uri?> saveFile({required String fileName, required Uint8List bytes, required String mimeType}) =>
@@ -81,11 +85,15 @@ class PluginFilePickService implements FilePickService {
   @override
   Future<List<String>> pickDocuments() async => _importPicked(await _api.pickAny(), multiple: false, pdfOnly: false);
 
-  Future<List<String>> _importPicked(List<PlatformFile> picked, {required bool multiple, required bool pdfOnly}) async {
+  @override
+  Future<List<String>> pickImages() async =>
+      _importPicked(await _api.pickImages(), multiple: true, pdfOnly: false, limit: SecurityLimits.maxCreateImages);
+
+  Future<List<String>> _importPicked(List<PlatformFile> picked, {required bool multiple, required bool pdfOnly, int? limit}) async {
     final out = <String>[];
     try {
-      final limit = multiple ? SecurityLimits.maxMergeInputs : 1;
-      for (final f in picked.take(limit)) {
+      final max = limit ?? (multiple ? SecurityLimits.maxMergeInputs : 1);
+      for (final f in picked.take(max)) {
         out.add(await _copyIn(f, pdfOnly: pdfOnly));
       }
     } catch (_) {

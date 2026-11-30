@@ -30,6 +30,15 @@ abstract final class SecurityLimits {
   /// Largest DOCX file the reader opens.
   static const int maxDocxFileBytes = 100 * 1024 * 1024;
 
+  /// Largest document downloaded from a link.
+  static const int maxDownloadBytes = 200 * 1024 * 1024;
+
+  /// Create PDF: images per PDF, decoded pixels per image, output pages.
+  static const int maxCreateImages = 200;
+  static const int maxImportImagePixels = 40 * 1000 * 1000;
+  static const int maxCreatePages = 2000;
+  static const int maxCreateSheetRows = 20000;
+
   /// DOCX (untrusted ZIP) limits: entries, uncompressed sizes, time budget.
   static const int maxDocxEntries = 2000;
   static const int maxDocxXmlBytes = 50 * 1024 * 1024;

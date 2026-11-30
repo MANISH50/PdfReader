@@ -18,6 +18,10 @@ Current version: **1.0.0**
 - **Android:** download the APK file from the
   [GitHub Releases page](https://github.com/MANISH50/PdfReader/releases).
   Download: [https://github.com/MANISH50/PdfReader/releases/latest](https://github.com/MANISH50/PdfReader/releases/latest)
+- **Windows:** download `PdfReader-windows-x64.zip` from the latest
+  [Windows build](https://github.com/MANISH50/PdfReader/actions/workflows/windows.yml) run (Artifacts), unzip it and run
+  `pdfreader.exe`. The app is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC": click
+  **More info ▸ Run anyway**.
 - **iPhone:** there is no App Store version yet. See [INSTALL.md](INSTALL.md) for your options.
 
 Step-by-step help for both phones is in **[INSTALL.md](INSTALL.md)**.
@@ -59,28 +63,39 @@ Step-by-step help for both phones is in **[INSTALL.md](INSTALL.md)**.
 ### Editing
 - Highlight, underline and strike out text.
 - Draw with your finger or a stylus. Add text notes and text boxes.
-- Add a signature. Cover parts of a page with a white box.
+- **Fill & Sign** (like Adobe): draw, type (3 handwriting styles) or import a photo of your signature (the background is
+  removed automatically). Save your initials too. Place today's date, ✓, ✗ and ● marks with one tap. Resize and rotate
+  a signature after placing it. These are visual e-signatures, not certificate-based digital signatures.
+- Cover parts of a page with a white box.
 - Undo and redo.
 - Organize pages: move, rotate, delete, insert and extract pages.
 - Merge several PDFs. Split a PDF by page range.
-- Make a PDF from photos or images.
+- **Create PDF**: from photos or images (reorder, rotate, A4 / Letter / fit), from Word, Excel, CSV, Markdown or text
+  files (also **Save as PDF** in the reader), or from blank or typed pages.
 
 ### Saving and export
 - **Save as a copy** is the default. Your original file is not changed unless you choose **Replace original**.
 - Export to PDF, PNG, JPG, plain text and DOCX (Word).
 - Export your highlights and notes as text.
 
-### Works with your phone
+### Open from a link
+- Paste or type an `https://` link to a PDF or any supported document. PdfReader shows the full address, downloads the
+  file once, then reads it offline like any other file.
+
+### Works with your phone and PC
 - **Android:** set PdfReader as your default PDF app, or pick it from **Open with**.
 - **iPhone:** open PDFs from the **Files** app with **Share** or **Open in**.
 - Share any PDF from another app straight into PdfReader.
 - Share your edited copy to any app with the system share sheet.
+- **Windows:** drag and drop files onto the window, or right-click a PDF ▸ **Open with** ▸ PdfReader. Shortcuts:
+  Ctrl+O open, Ctrl+L open link, Ctrl+N create, Ctrl+F search, Ctrl+= / Ctrl+- / Ctrl+0 zoom, Ctrl+W close.
 
 ---
 
 ## Privacy promise
 
-- **No internet.** The Android app does not ask for the internet permission at all. The iPhone app makes no network calls.
+- **Offline reading.** PdfReader goes online only when you use **Open from link**, to download that one file over HTTPS
+  (no cookies, no tracking, local-network addresses blocked). Nothing else in the app touches the network.
 - **No ads, no analytics, no tracking, no crash reporting.**
 - **No accounts.** You never sign in.
 - **Everything happens on your device.** Conversions (for example PDF to DOCX or images to PDF) run on the phone.

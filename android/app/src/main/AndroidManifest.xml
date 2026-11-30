@@ -1,10 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- PdfReader is fully offline. Strip any network permission a library
-         might merge in. (The debug-only manifest re-adds INTERNET for the
-         Flutter tool's VM service; release builds have none.) -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- INTERNET is used only by "Open from link" (lib/platform/url_fetch_service.dart):
+         a user-confirmed HTTPS download. Reading is offline. Strip every other
+         network permission a library might merge in. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
     <!-- No broad storage access: files come only through the system picker,

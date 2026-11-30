@@ -61,7 +61,8 @@ sealed class Annotation {
           fontSize: (j['fontSize']! as num).toDouble()),
       'signature' => SignatureAnnotation(
           id: id, page: page, color: color, createdAt: createdAt,
-          bounds: _rect(j['bounds']! as List), signatureId: j['signatureId']! as String),
+          bounds: _rect(j['bounds']! as List), signatureId: j['signatureId']! as String,
+          rotation: (j['rotation'] as num?)?.toDouble() ?? 0),
       final t => throw FormatException('Unknown annotation type $t'),
     };
   }
@@ -69,7 +70,8 @@ sealed class Annotation {
 
 enum MarkupKind { highlight, underline, strikeout }
 
-enum ShapeKind { rectangle, ellipse, line, arrow }
+/// check / cross / dot are Fill & Sign stamps (drawn inside [bounds]).
+enum ShapeKind { rectangle, ellipse, line, arrow, check, cross, dot }
 
 class TextMarkupAnnotation extends Annotation {
   const TextMarkupAnnotation({
@@ -150,15 +152,18 @@ class TextBoxAnnotation extends Annotation {
 class SignatureAnnotation extends Annotation {
   const SignatureAnnotation({
     required super.id, required super.page, required super.color, super.createdAt,
-    required this.bounds, required this.signatureId,
+    required this.bounds, required this.signatureId, this.rotation = 0,
   });
   final Rect bounds;
   final String signatureId;
+
+  /// Visual clockwise rotation in degrees around the centre of [bounds].
+  final double rotation;
   @override
   String get type => 'signature';
   @override
   Map<String, Object?> toJson() =>
-      {...baseJson(), 'bounds': _rectJson(bounds), 'signatureId': signatureId};
+      {...baseJson(), 'bounds': _rectJson(bounds), 'signatureId': signatureId, if (rotation != 0) 'rotation': rotation};
 }
 
 List<double> _rectJson(Rect r) => [r.left, r.top, r.right, r.bottom];

@@ -230,6 +230,8 @@ class FakeFilePickService implements FilePickService {
 
   @override
   Future<List<String>> pickDocuments() => pickPdfs();
+  @override
+  Future<List<String>> pickImages() => pickPdfs(multiple: true);
 
   @override
   Future<String?> saveAs(String sourcePath, {required String suggestedName}) async {

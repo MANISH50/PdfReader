@@ -259,6 +259,27 @@ class _PageWriter {
             }
             _stroke(obj, color, strokeWidth);
             _insert(obj);
+          case ShapeKind.check:
+          case ShapeKind.cross:
+            final r = normalizeRect(bounds);
+            Offset at(Offset u) => _pt(Offset(r.left + u.dx * r.width, r.top + u.dy * r.height));
+            for (final l in shape == ShapeKind.check ? [kCheckStamp] : kCrossStamp) {
+              final s0 = at(l.first);
+              final obj = p.FPDFPageObj_CreateNewPath(s0.dx, s0.dy);
+              for (final u in l.skip(1)) {
+                final q = at(u);
+                p.FPDFPath_LineTo(obj, q.dx, q.dy);
+              }
+              _stroke(obj, color, strokeWidth);
+              _insert(obj);
+            }
+          case ShapeKind.dot:
+            final r = normalizeRect(bounds);
+            final d = math.min(r.width, r.height);
+            final obj = _ellipsePath(Rect.fromCenter(center: r.center, width: d, height: d));
+            _fill(obj, color, alpha: color.a);
+            p.FPDFPath_SetDrawMode(obj, FPDF_FILLMODE_WINDING, 0);
+            _insert(obj);
         }
       case TextBoxAnnotation(:final bounds, :final text, :final fontSize, :final color):
         final r = normalizeRect(bounds);
@@ -287,8 +308,8 @@ class _PageWriter {
           }
           baseline -= fontSize * kTextBoxLineHeight;
         }
-      case SignatureAnnotation(:final bounds):
-        if (raster != null) _image(raster, normalizeRect(bounds));
+      case SignatureAnnotation(:final bounds, :final rotation):
+        if (raster != null) _image(raster, normalizeRect(bounds), rotation: rotation);
     }
   }
 
@@ -329,7 +350,7 @@ class _PageWriter {
   void _fill(FPDF_PAGEOBJECT obj, Color c, {required double alpha}) =>
       p.FPDFPageObj_SetFillColor(obj, _c(c.r), _c(c.g), _c(c.b), _c(alpha));
 
-  void _image(_Raster r, Rect box) {
+  void _image(_Raster r, Rect box, {double rotation = 0}) {
     final obj = p.FPDFPageObj_NewImageObj(doc);
     if (obj == nullptr) return;
     final buf = malloc<Uint8>(r.bgra.length);
@@ -351,8 +372,18 @@ class _PageWriter {
     } finally {
       malloc.free(buf);
     }
-    final q = _pt(box.topLeft);
-    p.FPDFImageObj_SetMatrix(obj, box.width, 0, 0, box.height, q.dx, q.dy);
+    if (rotation == 0) {
+      final q = _pt(box.topLeft);
+      p.FPDFImageObj_SetMatrix(obj, box.width, 0, 0, box.height, q.dx, q.dy);
+    } else {
+      // Unit square → box rotated around its centre (visual clockwise).
+      final t = -rotation * math.pi / 180;
+      final cs = math.cos(t), sn = math.sin(t);
+      final w = box.width, h = box.height;
+      final c = _pt(box.center);
+      p.FPDFImageObj_SetMatrix(obj, w * cs, w * sn, -h * sn, h * cs, c.dx - (w / 2 * cs - h / 2 * sn),
+          c.dy - (w / 2 * sn + h / 2 * cs));
+    }
     _insert(obj);
   }
 

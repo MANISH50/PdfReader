@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,8 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_router.dart';
 import '../../core/models/document_ref.dart';
 import '../../ui/design_system/design_system.dart';
-import '../onboarding/default_app_guide_view.dart' show showDefaultAppGuideSheet;
 import 'open_document.dart';
+import 'open_link.dart';
+import '../create/create_flow.dart';
 import 'recents_controller.dart';
 
 /// Library / home: recent files, search, open and merge entry points.
@@ -69,7 +71,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyO, control: true): _openPdf,
+          const SingleActivator(LogicalKeyboardKey.keyL, control: true): () => openFromLink(context, ref),
+          const SingleActivator(LogicalKeyboardKey.keyN, control: true): () => showCreateSheet(context, ref),
+        },
+        child: Focus(autofocus: true, child: _buildScreen(context)),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final recents = ref.watch(recentsProvider);
     final all = recents.value ?? const <RecentEntry>[];
     final shown = filterRecents(all, _query, filter: _filter);
@@ -109,7 +120,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onPressed: _openPdf,
                     semanticHint: 'Choose a PDF, Word, Excel, CSV, Markdown or text file from your device',
                   ),
-                  const SizedBox(height: Space.lg),
+                  const SizedBox(height: Space.xs),
+                  TextButton.icon(
+                    key: const Key('home.emptyCreate'),
+                    onPressed: _busy ? null : () => showCreateSheet(context, ref),
+                    icon: const Icon(Icons.note_add_rounded),
+                    label: const Text('Create a PDF'),
+                  ),
+                  TextButton.icon(
+                    key: const Key('home.emptyLink'),
+                    onPressed: _busy ? null : () => openFromLink(context, ref),
+                    icon: const Icon(Icons.link_rounded),
+                    label: const Text('Open from link'),
+                  ),
+                  const SizedBox(height: Space.md),
                   const _Highlights(),
                 ],
               ),
@@ -136,20 +160,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   Expanded(
                     child: QuickAction(
+                      key: const Key('home.link'),
+                      icon: Icons.link_rounded,
+                      label: 'Link',
+                      tooltip: 'Open a PDF or document from a link',
+                      color: FileTypeStyle.color('CSV'),
+                      onTap: _busy ? null : () => openFromLink(context, ref),
+                    ),
+                  ),
+                  Expanded(
+                    child: QuickAction(
+                      key: const Key('home.create'),
+                      icon: Icons.note_add_rounded,
+                      label: 'Create',
+                      tooltip: 'Create a PDF',
+                      color: Brand.gradientColors[1],
+                      onTap: _busy ? null : () => showCreateSheet(context, ref),
+                    ),
+                  ),
+                  Expanded(
+                    child: QuickAction(
                       icon: Icons.merge_type_rounded,
                       label: 'Merge',
                       tooltip: 'Merge PDFs',
                       color: Brand.gradientColors[2],
                       onTap: _busy ? null : _merge,
-                    ),
-                  ),
-                  Expanded(
-                    child: QuickAction(
-                      icon: Icons.verified_rounded,
-                      label: 'Set default',
-                      tooltip: 'Make PdfReader your default app',
-                      color: Brand.gradientColors[1],
-                      onTap: () => showDefaultAppGuideSheet(context),
                     ),
                   ),
                 ],
@@ -277,14 +312,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               actions: compact && all.isNotEmpty
                   ? [
                       IconButton(
+                        tooltip: 'Open a PDF or document from a link',
+                        icon: const Icon(Icons.link_rounded),
+                        onPressed: _busy ? null : () => openFromLink(context, ref),
+                      ),
+                      IconButton(
+                        tooltip: 'Create a PDF',
+                        icon: const Icon(Icons.note_add_rounded),
+                        onPressed: _busy ? null : () => showCreateSheet(context, ref),
+                      ),
+                      IconButton(
                         tooltip: 'Merge PDFs',
                         icon: const Icon(Icons.merge_type_rounded),
                         onPressed: _busy ? null : _merge,
-                      ),
-                      IconButton(
-                        tooltip: 'Make PdfReader your default app',
-                        icon: const Icon(Icons.verified_outlined),
-                        onPressed: () => showDefaultAppGuideSheet(context),
                       ),
                     ]
                   : const [],

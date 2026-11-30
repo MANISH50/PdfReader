@@ -149,6 +149,16 @@ class AnnotationLayerState extends State<AnnotationLayer> {
         await _createTextBox(Rect.fromLTWH(pdf.dx, pdf.dy - 1, 200, 1), fixedHeight: false);
       case EditorTool.signature:
         await _placeSignature(pdf);
+      case EditorTool.initials:
+        await _placeSignature(pdf, initials: true);
+      case EditorTool.date:
+        await _placeText(pdf, MaterialLocalizations.of(context).formatCompactDate(DateTime.now()));
+      case final t when t.isStamp:
+        final size = t == EditorTool.dot ? 6.0 : 14.0;
+        final r = Rect.fromCenter(center: pdf, width: size, height: size);
+        await c.add(ShapeAnnotation(
+            id: newAnnotationId(), page: widget.page, color: tool.color, createdAt: DateTime.now(),
+            shape: t.stampKind!, bounds: r, strokeWidth: 1.8));
       default:
         break;
     }
@@ -187,16 +197,30 @@ class AnnotationLayerState extends State<AnnotationLayer> {
     await widget.controller.add(a);
   }
 
-  Future<void> _placeSignature(Offset pdf) async {
+  /// One-line text box (e.g. today's date) centred on [pdf].
+  Future<void> _placeText(Offset pdf, String text) async {
     final tool = widget.tool;
-    if (tool.signatureId == null) {
+    final fs = tool.fontSize;
+    final w = text.length * fs * 0.62 + 2 * kTextBoxPadding;
+    final h = fs * kTextBoxLineHeight + 2 * kTextBoxPadding;
+    final left = (pdf.dx - w / 2).clamp(0.0, math.max(0.0, widget.pageSize.width - w));
+    final bottom = (pdf.dy - h / 2).clamp(0.0, math.max(0.0, widget.pageSize.height - h));
+    await widget.controller.add(TextBoxAnnotation(
+        id: newAnnotationId(), page: widget.page, color: tool.color, createdAt: DateTime.now(),
+        bounds: Rect.fromLTWH(left.toDouble(), bottom.toDouble(), w, h), text: text, fontSize: fs));
+  }
+
+  Future<void> _placeSignature(Offset pdf, {bool initials = false}) async {
+    final tool = widget.tool;
+    String? current() => initials ? tool.initialsId : tool.signatureId;
+    if (current() == null) {
       await widget.onRequestSignature?.call();
-      if (tool.signatureId == null) return;
+      if (current() == null) return;
     }
-    final id = tool.signatureId!;
+    final id = current()!;
     final img = widget.signatureImages?.get(id);
     final aspect = img == null || img.height == 0 ? 3.0 : img.width / img.height;
-    final w = math.min(160.0, widget.pageSize.width * 0.6);
+    final w = math.min(initials ? 64.0 : 160.0, widget.pageSize.width * 0.6);
     final h = w / aspect;
     final left = (pdf.dx - w / 2).clamp(0.0, math.max(0.0, widget.pageSize.width - w));
     final bottom = (pdf.dy - h / 2).clamp(0.0, math.max(0.0, widget.pageSize.height - h));
@@ -259,8 +283,16 @@ class AnnotationLayerState extends State<AnnotationLayer> {
             r = pdf.dx;
             b = pdf.dy;
         }
-        final to = normalizeRect(Rect.fromLTRB(l, t, r, b));
+        var to = normalizeRect(Rect.fromLTRB(l, t, r, b));
         if (to.width < 4 || to.height < 4) return;
+        if (_dragOrigin is SignatureAnnotation && f.width > 0 && f.height > 0) {
+          // Keep the signature's proportions; grow from the opposite corner.
+          final s = math.max(to.width / f.width, to.height / f.height);
+          final w = f.width * s, h = f.height * s;
+          final ax = (_resizeCorner == 0 || _resizeCorner == 2) ? f.right : f.left;
+          final ay = (_resizeCorner == 0 || _resizeCorner == 1) ? f.bottom : f.top;
+          to = normalizeRect(Rect.fromLTRB(ax, ay, ax == f.right ? ax - w : ax + w, ay == f.bottom ? ay - h : ay + h));
+        }
         setState(() => _preview = resizeAnnotation(_dragOrigin!, f, to));
       case _Drag.none:
         break;

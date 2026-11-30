@@ -8,8 +8,12 @@ This page explains what PdfReader does with your data and how it protects you.
 ## What PdfReader does and does not do with your data
 
 ### It does not
-- **Use the internet.** The Android release app has **no internet permission at all**. Android itself blocks every network
-  connection. The iPhone app makes **no network calls**.
+- **Use the internet, except for "Open from link".** Since v1.1.0 the Android app has the internet permission, used only by
+  `lib/platform/url_fetch_service.dart` when you ask it to download a link. It is HTTPS-only (cleartext is blocked by the
+  network security config), shows the full URL first, sends no cookies or referrer and a generic User-Agent, follows at
+  most 5 redirects (each must stay HTTPS), blocks loopback / private / link-local addresses, caps the size at 200 MB and
+  refuses anything that isn't a supported document. Reading, viewing and editing never use the network.
+  `test/security/no_network_test.dart` fails the build if any other file uses networking APIs.
 - **Collect anything.** No analytics, no ads, no tracking, no crash reporting, no usage statistics.
 - **Ask you to sign in.** There are no accounts.
 - **Upload files.** All work (viewing, editing, export, PDF to DOCX, images to PDF) happens on your device.
@@ -79,9 +83,19 @@ One bad page does not stop you from reading the other pages.
   the old file is still complete.
 
 ### Minimal permissions
-- No internet, no storage, no camera-roll, no contacts, no location permission.
+- Only `INTERNET` (for "Open from link"). No storage, no camera-roll, no contacts, no location permission.
   (No camera or photo access is used.)
 - Files come in through the system file picker, **Open with** or **Share**.
+
+### Created PDFs and signatures
+- **Create PDF** decodes images with a pixel cap, applies the EXIF rotation and then **drops all metadata (EXIF incl. GPS)**
+  before re-encoding. Output is capped at 2000 pages.
+- **Signature from photo** is processed on the device (background removal, crop). Signatures and initials are stored as
+  PNGs in app-private storage.
+
+### Windows
+- No permission manifest exists on Windows, so the source-level no-network test (run in CI before every Windows build)
+  is the guarantee. PDFium is downloaded by pdfrx's CMake step **at build time** only.
 
 ### Release builds
 - Signed with the project's release key.

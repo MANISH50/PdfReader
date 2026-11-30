@@ -16,7 +16,15 @@ enum EditorTool {
   line,
   arrow,
   textBox,
-  signature;
+  signature,
+  initials,
+  date,
+  check,
+  cross,
+  dot;
+
+  /// Fill & Sign one-tap stamps.
+  bool get isStamp => this == check || this == cross || this == dot;
 
   bool get isMarkup => this == highlight || this == underline || this == strikeout;
   bool get isShape => this == rectangle || this == ellipse || this == line || this == arrow;
@@ -25,6 +33,13 @@ enum EditorTool {
         highlight => MarkupKind.highlight,
         underline => MarkupKind.underline,
         strikeout => MarkupKind.strikeout,
+        _ => null,
+      };
+
+  ShapeKind? get stampKind => switch (this) {
+        check => ShapeKind.check,
+        cross => ShapeKind.cross,
+        dot => ShapeKind.dot,
         _ => null,
       };
 
@@ -50,6 +65,11 @@ enum EditorTool {
         arrow => 'Arrow',
         textBox => 'Text box',
         signature => 'Signature',
+        initials => 'Initials',
+        date => 'Date',
+        check => 'Check mark',
+        cross => 'Cross',
+        dot => 'Dot',
       };
 
   IconData get icon => switch (this) {
@@ -66,6 +86,11 @@ enum EditorTool {
         arrow => Icons.north_east,
         textBox => Icons.text_fields,
         signature => Icons.draw_outlined,
+        initials => Icons.short_text_rounded,
+        date => Icons.today_outlined,
+        check => Icons.check,
+        cross => Icons.close,
+        dot => Icons.circle,
       };
 }
 
@@ -89,6 +114,7 @@ class EditorToolState extends ChangeNotifier {
   double _strokeWidth = 2;
   double _fontSize = 14;
   String? _signatureId;
+  String? _initialsId;
 
   EditorTool get tool => _tool;
   set tool(EditorTool t) {
@@ -125,6 +151,13 @@ class EditorToolState extends ChangeNotifier {
   String? get signatureId => _signatureId;
   set signatureId(String? id) {
     _signatureId = id;
+    notifyListeners();
+  }
+
+  /// Initials placed by the next tap with [EditorTool.initials].
+  String? get initialsId => _initialsId;
+  set initialsId(String? id) {
+    _initialsId = id;
     notifyListeners();
   }
 }

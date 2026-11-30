@@ -45,7 +45,7 @@ Rect annotationBounds(Annotation a) => switch (a) {
           .inflate(strokeWidth / 2),
       ShapeAnnotation(:final bounds, :final strokeWidth) => normalizeRect(bounds).inflate(strokeWidth / 2),
       TextBoxAnnotation(:final bounds) => normalizeRect(bounds),
-      SignatureAnnotation(:final bounds) => normalizeRect(bounds),
+      SignatureAnnotation(:final bounds, :final rotation) => rotatedBounds(normalizeRect(bounds), rotation),
     };
 
 Rect _pointsBounds(Iterable<Offset> pts) {
@@ -86,7 +86,7 @@ Annotation mapAnnotation(Annotation a, Offset Function(Offset) f) => switch (a) 
           bounds: _mapRect(a.bounds, f)),
       SignatureAnnotation() => SignatureAnnotation(
           id: a.id, page: a.page, color: a.color, createdAt: a.createdAt, signatureId: a.signatureId,
-          bounds: _mapRect(a.bounds, f)),
+          rotation: a.rotation, bounds: _mapRect(a.bounds, f)),
     };
 
 bool isDirectionalShape(ShapeKind k) => k == ShapeKind.line || k == ShapeKind.arrow;
@@ -236,3 +236,29 @@ List<StrokeSeg> smoothStroke(List<Offset> pts) {
 
   return (wing(1), wing(-1));
 }
+
+/// Copy of a signature rotated by [deltaDegrees] (clockwise), snapped to 15°.
+SignatureAnnotation rotateSignature(SignatureAnnotation a, double deltaDegrees) {
+  var r = ((a.rotation + deltaDegrees) / 15).round() * 15.0;
+  r %= 360;
+  if (r > 180) r -= 360;
+  return SignatureAnnotation(
+      id: a.id, page: a.page, color: a.color, createdAt: a.createdAt, signatureId: a.signatureId,
+      bounds: a.bounds, rotation: r);
+}
+
+/// Bounds of [r] rotated by [degrees] around its centre (axis-aligned).
+Rect rotatedBounds(Rect r, double degrees) {
+  if (degrees == 0) return r;
+  final t = degrees * math.pi / 180;
+  final c = math.cos(t).abs(), s = math.sin(t).abs();
+  final w = r.width * c + r.height * s, h = r.width * s + r.height * c;
+  return Rect.fromCenter(center: r.center, width: w, height: h);
+}
+
+/// Unit stamp geometry in a 0..1 box (y-up): check mark polyline, cross.
+const List<Offset> kCheckStamp = [Offset(0.08, 0.52), Offset(0.38, 0.18), Offset(0.92, 0.86)];
+const List<List<Offset>> kCrossStamp = [
+  [Offset(0.12, 0.12), Offset(0.88, 0.88)],
+  [Offset(0.12, 0.88), Offset(0.88, 0.12)],
+];
