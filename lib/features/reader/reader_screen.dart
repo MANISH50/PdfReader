@@ -1,4 +1,5 @@
 import '../create/create_flow.dart';
+import '../tools/read_aloud.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -760,6 +761,13 @@ class ReaderScreenState extends ConsumerState<ReaderScreen> {
                 icon: const Icon(Icons.text_fields_rounded),
                 onPressed: () => _showTextOptions(theme),
               ),
+              if (_doc != null && _doc!.sheets == null && _doc!.blocks.isNotEmpty)
+                IconButton(
+                  key: const Key('reader.readAloud'),
+                  tooltip: 'Read aloud',
+                  icon: const Icon(Icons.record_voice_over_outlined),
+                  onPressed: _readAloud,
+                ),
               IconButton(
                 key: const Key('reader.savePdf'),
                 tooltip: 'Save as PDF',
@@ -778,6 +786,21 @@ class ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   String? _lastQuery;
+
+  /// Reads the document aloud in parts of 25 blocks.
+  void _readAloud() {
+    final blocks = _doc!.blocks;
+    const per = 25;
+    final parts = (blocks.length / per).ceil();
+    unawaited(showReadAloud(
+      context,
+      partCount: parts,
+      partName: 'Part',
+      loadPart: (n) async => [
+        for (final b in blocks.skip((n - 1) * per).take(per)) b.searchText,
+      ].where((t) => t.trim().isNotEmpty).join('. '),
+    ));
+  }
 }
 
 /// Registers its context under [index] while mounted (for scroll-to-block).

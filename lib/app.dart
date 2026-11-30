@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'app_router.dart';
 import 'core/models/app_settings.dart';
 import 'core/providers.dart';
+import 'features/settings/app_lock.dart';
 import 'platform/incoming_router.dart';
 import 'ui/design_system/app_theme.dart';
 
 class PdfReaderApp extends ConsumerStatefulWidget {
-  const PdfReaderApp({super.key, required this.showOnboarding});
+  const PdfReaderApp({super.key, required this.showOnboarding, this.startLocked = false});
   final bool showOnboarding;
+  final bool startLocked;
 
   @override
   ConsumerState<PdfReaderApp> createState() => _PdfReaderAppState();
@@ -35,8 +37,10 @@ class _PdfReaderAppState extends ConsumerState<PdfReaderApp> {
         AppThemeMode.dark => ThemeMode.dark,
       },
       routerConfig: _router,
-      builder: (context, child) =>
-          IncomingFileListener(router: _router, child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => AppLockGate(
+        startLocked: widget.startLocked,
+        child: IncomingFileListener(router: _router, child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

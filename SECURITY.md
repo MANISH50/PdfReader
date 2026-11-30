@@ -93,6 +93,17 @@ One bad page does not stop you from reading the other pages.
 - **Signature from photo** is processed on the device (background removal, crop). Signatures and initials are stored as
   PNGs in app-private storage.
 
+### Redaction
+- Redacted pages are re-rendered as images with the areas painted black and the document is rebuilt from its pages, so the
+  original text, images and annotations of those pages are not in the saved file. Bookmarks, form fields and metadata
+  are not carried over when a document has redactions.
+
+### App lock, camera, voice
+- App lock uses the system authentication (biometrics / device PIN / Windows Hello; Android `USE_BIOMETRIC`). Nothing
+  about it is stored except the on/off setting.
+- "Take a photo" uses the system camera app; PdfReader does not request the camera permission on Android.
+- Read aloud uses the device's own text-to-speech engine.
+
 ### Windows
 - No permission manifest exists on Windows, so the source-level no-network test (run in CI before every Windows build)
   is the guarantee. PDFium is downloaded by pdfrx's CMake step **at build time** only.

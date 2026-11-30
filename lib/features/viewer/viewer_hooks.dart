@@ -61,9 +61,13 @@ class ViewerContext {
     required this.controller,
     required this.currentPage,
     required this.editMode,
+    this.ref,
   });
 
   final DocumentRef document;
+
+  /// The viewer screen's Riverpod ref (for actions that open new documents).
+  final WidgetRef? ref;
   final PdfDocument pdf;
 
   /// Controller of the live [PdfViewer] (null in reflow/text mode).

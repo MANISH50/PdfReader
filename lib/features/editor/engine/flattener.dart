@@ -1,3 +1,4 @@
+import '../../tools/pdf_tools.dart' show applyRedactions;
 import 'dart:ffi';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -79,7 +80,12 @@ class Flattener {
       }
     }
 
-    return NativePdf.edit(bytes, (byPage: byPage, rasters: rasters), _flattenTask);
+    final flat = await NativePdf.edit(bytes, (byPage: byPage, rasters: rasters), _flattenTask);
+    final redactions = <int, List<Rect>>{};
+    for (final a in byPage.values.expand((l) => l)) {
+      if (a is ShapeAnnotation && a.shape == ShapeKind.redact) (redactions[a.page] ??= []).add(a.bounds);
+    }
+    return redactions.isEmpty ? flat : applyRedactions(flat, redactions);
   }
 
   /// Runs on the PDFium worker isolate.
@@ -259,6 +265,8 @@ class _PageWriter {
             }
             _stroke(obj, color, strokeWidth);
             _insert(obj);
+          case ShapeKind.redact:
+            break; // applied after flattening (applyRedactions)
           case ShapeKind.check:
           case ShapeKind.cross:
             final r = normalizeRect(bounds);

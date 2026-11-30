@@ -29,6 +29,7 @@ class EditingToolbar extends StatelessWidget {
       EditorTool.ellipse,
       EditorTool.line,
       EditorTool.arrow,
+      EditorTool.redact,
       EditorTool.signature,
       EditorTool.initials,
       EditorTool.date,

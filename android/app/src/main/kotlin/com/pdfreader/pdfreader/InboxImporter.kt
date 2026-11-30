@@ -227,6 +227,7 @@ object FileNames {
         val ext = when (mime) {
             "application/pdf" -> "pdf"
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> "docx"
+            "application/epub+zip" -> "epub"
             "text/markdown", "text/x-markdown" -> "md"
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" -> "xlsx"
             "text/csv", "text/comma-separated-values", "application/csv" -> "csv"

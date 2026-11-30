@@ -24,6 +24,7 @@ class RecentEntry {
         badge: switch (doc.kind) {
           DocumentKind.pdf => 'PDF',
           DocumentKind.docx => 'DOC',
+          DocumentKind.epub => 'EPUB',
           DocumentKind.markdown => 'MD',
           DocumentKind.text => 'TXT',
           DocumentKind.sheet =>
@@ -110,6 +111,7 @@ enum RecentFilter {
   pdf('PDF', {'PDF'}),
   word('Word', {'DOC'}),
   sheets('Sheets', {'XLS', 'CSV'}),
+  books('Books', {'EPUB'}),
   markdown('Markdown', {'MD'}),
   text('Text', {'TXT'});
 

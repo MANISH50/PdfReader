@@ -74,6 +74,7 @@ abstract final class FileTypeStyle {
   static const excel = Color(0xFF16A34A);
   static const csv = Color(0xFF0D9488);
   static const markdown = Color(0xFF8B5CF6);
+  static const book = Color(0xFFD97706);
   static const text = Color(0xFF64748B);
 
   /// Colour for a badge label (PDF, DOC, XLS, CSV, MD, TXT).
@@ -83,6 +84,7 @@ abstract final class FileTypeStyle {
     'XLS' => excel,
     'CSV' => csv,
     'MD' => markdown,
+    'EPUB' => book,
     _ => text,
   };
 
@@ -92,6 +94,7 @@ abstract final class FileTypeStyle {
     'XLS' => Icons.grid_on_rounded,
     'CSV' => Icons.table_rows_rounded,
     'MD' => Icons.tag_rounded,
+    'EPUB' => Icons.menu_book_rounded,
     _ => Icons.notes_rounded,
   };
 }

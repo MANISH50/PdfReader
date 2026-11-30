@@ -91,8 +91,9 @@ class DocumentThumb extends StatelessWidget {
         height: width * 1.3,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(width * 0.2),
-          child:
-              thumbnail ??
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -144,6 +145,10 @@ class DocumentThumb extends StatelessWidget {
                   },
                 ),
               ),
+              // Rendered first page (if any) over the placeholder.
+              ?thumbnail,
+            ],
+          ),
         ),
       ),
     );

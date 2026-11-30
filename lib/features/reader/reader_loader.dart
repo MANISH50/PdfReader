@@ -1,3 +1,4 @@
+import 'epub_parser.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
@@ -27,6 +28,8 @@ ReaderDocument parseReaderFile(String path, DocumentKind kind, String displayNam
     switch (kind) {
       case DocumentKind.docx:
         return parseDocxFile(path, budget: budget);
+      case DocumentKind.epub:
+        return parseEpubFile(path, budget: budget);
       case DocumentKind.markdown:
         if (size > SecurityLimits.maxTextFileBytes) throw const ReaderOpenException(ReaderFailure.tooLarge);
         return parseMarkdown(decodeTextFile(f.readAsBytesSync()), budget: budget);

@@ -21,13 +21,14 @@ enum EditorTool {
   date,
   check,
   cross,
-  dot;
+  dot,
+  redact;
 
   /// Fill & Sign one-tap stamps.
   bool get isStamp => this == check || this == cross || this == dot;
 
   bool get isMarkup => this == highlight || this == underline || this == strikeout;
-  bool get isShape => this == rectangle || this == ellipse || this == line || this == arrow;
+  bool get isShape => this == rectangle || this == ellipse || this == line || this == arrow || this == redact;
 
   MarkupKind? get markupKind => switch (this) {
         highlight => MarkupKind.highlight,
@@ -48,6 +49,7 @@ enum EditorTool {
         ellipse => ShapeKind.ellipse,
         line => ShapeKind.line,
         arrow => ShapeKind.arrow,
+        redact => ShapeKind.redact,
         _ => null,
       };
 
@@ -70,6 +72,7 @@ enum EditorTool {
         check => 'Check mark',
         cross => 'Cross',
         dot => 'Dot',
+        redact => 'Redact (remove content)',
       };
 
   IconData get icon => switch (this) {
@@ -91,6 +94,7 @@ enum EditorTool {
         check => Icons.check,
         cross => Icons.close,
         dot => Icons.circle,
+        redact => Icons.format_color_fill,
       };
 }
 

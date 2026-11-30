@@ -29,7 +29,7 @@ Future<void> main(List<String> args) async {
   runApp(
     ProviderScope(
       overrides: [appDirsProvider.overrideWithValue(dirs), launchArgsProvider.overrideWithValue(args)],
-      child: PdfReaderApp(showOnboarding: !settings.onboardingDone),
+      child: PdfReaderApp(showOnboarding: !settings.onboardingDone, startLocked: settings.appLock),
     ),
   );
 }

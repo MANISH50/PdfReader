@@ -70,8 +70,9 @@ sealed class Annotation {
 
 enum MarkupKind { highlight, underline, strikeout }
 
-/// check / cross / dot are Fill & Sign stamps (drawn inside [bounds]).
-enum ShapeKind { rectangle, ellipse, line, arrow, check, cross, dot }
+/// check / cross / dot are Fill & Sign stamps (drawn inside [bounds]);
+/// redact marks an area whose content is removed on save.
+enum ShapeKind { rectangle, ellipse, line, arrow, check, cross, dot, redact }
 
 class TextMarkupAnnotation extends Annotation {
   const TextMarkupAnnotation({

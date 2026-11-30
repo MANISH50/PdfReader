@@ -9,6 +9,8 @@ import '../../core/models/document_ref.dart';
 import '../../ui/design_system/design_system.dart';
 import 'open_document.dart';
 import 'open_link.dart';
+import 'thumbnails.dart';
+import '../../core/documents/document_kind.dart';
 import '../create/create_flow.dart';
 import 'recents_controller.dart';
 
@@ -258,6 +260,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: DocumentCard(
                   key: Key('home.recent.$i'),
                   data: e.tileData,
+                  thumbnail: e.doc.kind == DocumentKind.pdf ? PdfThumbnail(doc: e.doc) : null,
                   onTap: () => openInViewer(context, ref, e.doc),
                   trailing: _ItemMenu(entry: e, onRemove: () => _remove(e, all.indexOf(e))),
                 ),
@@ -280,6 +283,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: DocumentTile(
                     key: Key('home.recent.$i'),
                     data: e.tileData,
+                    thumbnail: e.doc.kind == DocumentKind.pdf ? PdfThumbnail(doc: e.doc) : null,
                     onTap: () => openInViewer(context, ref, e.doc),
                     trailing: _ItemMenu(entry: e, onRemove: () => _remove(e, all.indexOf(e))),
                   ),

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -68,6 +70,14 @@ class EditorBridge {
   /// "Save with annotations" action: flattens into an app-private copy.
   Future<String> saveAnnotated(DocumentRef doc, PdfDocument pdf) => sessionFor(doc).saveWithAnnotations(
       pdf: pdf, editor: _ref.read(pageEditorProvider), saveService: _ref.read(saveServiceProvider));
+
+  /// The document as it looks now (annotations, signatures, redactions
+  /// burned in) — used by Print, Reduce size and Watermark.
+  Future<Uint8List> currentBytes(DocumentRef doc, PdfDocument pdf) async {
+    final s = sessionFor(doc);
+    await s.controller.flush();
+    return Uint8List.fromList(await _ref.read(pageEditorProvider).flatten(pdf, s.controller.annotations));
+  }
 
   /// "Fill form" action.
   Future<String?> fillForm(BuildContext context, DocumentRef doc, PdfDocument pdf) =>

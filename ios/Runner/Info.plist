@@ -48,6 +48,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>org.openxmlformats.wordprocessingml.document</string>
+				<string>org.idpf.epub-container</string>
 			</array>
 		</dict>
 		<dict>
@@ -207,5 +208,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos of documents to turn them into a PDF.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock PdfReader with Face ID.</string>
 </dict>
 </plist>

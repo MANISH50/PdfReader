@@ -1,3 +1,4 @@
+import 'app_lock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -143,6 +144,22 @@ class SettingsScreen extends ConsumerWidget {
             _TextSizeTile(
               value: settings.textScale,
               onChanged: (v) => _change(ref, (s) => s.copyWith(textScale: v)),
+            ),
+          ]),
+          const SectionHeader('Security'),
+          _Group(children: [
+            MergeSemantics(
+              child: ListTile(
+                key: const Key('settings.appLock'),
+                leading: const IconBadge(Icons.lock_outline_rounded, color: Color(0xFF16A34A)),
+                title: const Text('App lock'),
+                subtitle: const Text('Unlock with fingerprint, face or your device PIN'),
+                trailing: AdaptiveSwitch(
+                  value: settings.appLock,
+                  onChanged: (v) => toggleAppLock(context, ref, v),
+                ),
+                onTap: () => toggleAppLock(context, ref, !settings.appLock),
+              ),
             ),
           ]),
           const SectionHeader('Opening PDFs'),

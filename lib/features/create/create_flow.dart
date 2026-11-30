@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -21,7 +23,14 @@ Future<CreateFonts> loadCreateFonts() async => CreateFonts(
   bold: await rootBundle.load('assets/fonts/NotoSans-Bold.ttf'),
 );
 
+/// An error whose [message] can be shown to the user as is.
+class UserMessageException implements Exception {
+  const UserMessageException(this.message);
+  final String message;
+}
+
 String createFailureText(Object e) {
+  if (e is UserMessageException) return e.message;
   if (e is CreateException) {
     return switch (e.failure) {
       CreateFailure.noInput => 'Nothing to put in the PDF.',
@@ -89,19 +98,20 @@ Future<void> convertDocumentToPdf(BuildContext context, WidgetRef ref, DocumentR
 
 /// Runs [build] behind a progress dialog, saves the bytes privately as
 /// [name], imports and opens the new PDF.
-Future<void> buildAndOpen(BuildContext context, WidgetRef ref, String name, Future<Uint8List> Function() build) async {
+Future<void> buildAndOpen(BuildContext context, WidgetRef ref, String name, Future<Uint8List> Function() build,
+    {String progress = 'Creating PDF…'}) async {
   final nav = Navigator.of(context, rootNavigator: true);
   final dialog = showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const PopScope(
+    builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
         content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: Space.lg),
-            Flexible(child: Text('Creating PDF…')),
+            const CircularProgressIndicator(),
+            const SizedBox(width: Space.lg),
+            Flexible(child: Text(progress)),
           ],
         ),
       ),
@@ -125,7 +135,11 @@ Future<void> buildAndOpen(BuildContext context, WidgetRef ref, String name, Futu
   await dialog;
   if (!context.mounted) return;
   if (doc == null) {
-    showAppSnackBar(context, error is CreateException ? createFailureText(error) : friendlyOpenError(error ?? ''));
+    showAppSnackBar(
+        context,
+        error is CreateException || error is UserMessageException
+            ? createFailureText(error!)
+            : friendlyOpenError(error ?? ''));
     return;
   }
   await openInViewer(context, ref, doc);
@@ -187,6 +201,22 @@ class _CreateImagesScreenState extends ConsumerState<CreateImagesScreen> {
     }
   }
 
+  static bool get _hasCamera =>
+      defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Take a photo with the system camera app (no camera permission needed
+  /// on Android: the camera app returns the picture).
+  Future<void> _takePhoto() async {
+    try {
+      final shot = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 92, maxWidth: 4000);
+      if (shot == null) return;
+      final bytes = await shot.readAsBytes();
+      if (mounted) setState(() => _items.add(_Img(shot.path, bytes)));
+    } catch (_) {
+      if (mounted) showAppSnackBar(context, 'The camera isn’t available.');
+    }
+  }
+
   Future<void> _create() async {
     final input = [for (final i in _items) CreateImage(i.bytes, quarterTurns: i.turns, name: p.basename(i.path))];
     final size = _size, margin = _margin;
@@ -201,6 +231,13 @@ class _CreateImagesScreenState extends ConsumerState<CreateImagesScreen> {
       appBar: AppBar(
         title: const Text('Images to PDF'),
         actions: [
+          if (_hasCamera)
+            IconButton(
+              key: const Key('create.camera'),
+              tooltip: 'Take a photo',
+              icon: const Icon(Icons.photo_camera_outlined),
+              onPressed: _picking ? null : _takePhoto,
+            ),
           IconButton(
             key: const Key('create.addImages'),
             tooltip: 'Add images',
@@ -215,7 +252,18 @@ class _CreateImagesScreenState extends ConsumerState<CreateImagesScreen> {
                 icon: Icons.photo_library_outlined,
                 title: 'No images yet',
                 message: 'Add photos or images. Each one becomes a page.',
-                action: PrimaryButton(label: 'Add images', icon: Icons.add, busy: _picking, onPressed: _add),
+                action: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PrimaryButton(label: 'Add images', icon: Icons.add, busy: _picking, onPressed: _add),
+                    if (_hasCamera)
+                      TextButton.icon(
+                        onPressed: _picking ? null : _takePhoto,
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: const Text('Take a photo'),
+                      ),
+                  ],
+                ),
               ),
             )
           : ReorderableListView.builder(

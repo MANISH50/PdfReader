@@ -1,14 +1,17 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfreader/app_router.dart';
 import 'package:pdfreader/features/editor/signature/signature_pad_screen.dart';
 import 'package:pdfreader/features/editor/signature/signature_store.dart';
+import 'package:pdfreader/features/settings/app_lock.dart';
 
 import 'helpers.dart';
 
 void main() {
+  appLockTests();
   testWidgets('empty Home offers Create and Link; Create sheet lists three ways', (tester) async {
     final h = Harness();
     await h.pump(tester, Routes.home);
@@ -67,5 +70,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('signature.choosePhoto')), findsOneWidget);
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
+  });
+}
+
+class _FakeAuth implements DeviceAuth {
+  _FakeAuth(this.result);
+  bool result;
+  int calls = 0;
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<bool> authenticate(String reason) async {
+    calls++;
+    return result;
+  }
+}
+
+void appLockTests() {
+  testWidgets('app lock covers the app until authentication succeeds', (tester) async {
+    final auth = _FakeAuth(false);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [deviceAuthProvider.overrideWithValue(auth)],
+      child: const MaterialApp(home: AppLockGate(startLocked: true, child: Text('secret content'))),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('appLock.screen')), findsOneWidget);
+    expect(auth.calls, 1);
+    auth.result = true;
+    await tester.tap(find.byKey(const Key('appLock.unlock')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('appLock.screen')), findsNothing);
+    expect(find.text('secret content'), findsOneWidget);
   });
 }

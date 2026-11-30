@@ -10,6 +10,7 @@ class AppSettings {
     this.onboardingDone = false,
     this.keepScreenOn = true,
     this.textScale = 1.0,
+    this.appLock = false,
   });
 
   final AppThemeMode themeMode;
@@ -21,6 +22,9 @@ class AppSettings {
   /// Extra scale for app UI text (on top of the OS setting) for reflow/text mode.
   final double textScale;
 
+  /// Ask for fingerprint / face / device PIN (Windows Hello) to open the app.
+  final bool appLock;
+
   AppSettings copyWith({
     AppThemeMode? themeMode,
     PageTheme? defaultPageTheme,
@@ -28,6 +32,7 @@ class AppSettings {
     bool? onboardingDone,
     bool? keepScreenOn,
     double? textScale,
+    bool? appLock,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -36,6 +41,7 @@ class AppSettings {
         onboardingDone: onboardingDone ?? this.onboardingDone,
         keepScreenOn: keepScreenOn ?? this.keepScreenOn,
         textScale: textScale ?? this.textScale,
+        appLock: appLock ?? this.appLock,
       );
 
   Map<String, Object?> toJson() => {
@@ -45,6 +51,7 @@ class AppSettings {
         'onboardingDone': onboardingDone,
         'keepScreenOn': keepScreenOn,
         'textScale': textScale,
+        'appLock': appLock,
       };
 
   factory AppSettings.fromJson(Map<String, Object?> j) => AppSettings(
@@ -55,5 +62,6 @@ class AppSettings {
         onboardingDone: j['onboardingDone'] == true,
         keepScreenOn: j['keepScreenOn'] != false,
         textScale: ((j['textScale'] as num?)?.toDouble() ?? 1.0).clamp(0.8, 2.0),
+        appLock: j['appLock'] == true,
       );
 }

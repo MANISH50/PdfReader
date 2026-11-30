@@ -291,6 +291,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> with WidgetsBinding
         controller: _pdfMode ? _controller : null,
         currentPage: _currentPage,
         editMode: _editMode,
+        ref: ref,
       );
 
   void _goToPage(int page) {

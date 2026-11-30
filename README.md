@@ -66,6 +66,9 @@ Step-by-step help for both phones is in **[INSTALL.md](INSTALL.md)**.
 - **Fill & Sign** (like Adobe): draw, type (3 handwriting styles) or import a photo of your signature (the background is
   removed automatically). Save your initials too. Place today's date, ✓, ✗ and ● marks with one tap. Resize and rotate
   a signature after placing it. These are visual e-signatures, not certificate-based digital signatures.
+- **Redact**: draw over text or images and they are truly removed on save (the page becomes an image), not just covered.
+- **Watermark, page numbers, header and footer** on every page.
+- **Reduce file size** (pages saved as images at Smallest / Balanced / Best quality).
 - Cover parts of a page with a white box.
 - Undo and redo.
 - Organize pages: move, rotate, delete, insert and extract pages.
@@ -77,6 +80,13 @@ Step-by-step help for both phones is in **[INSTALL.md](INSTALL.md)**.
 - **Save as a copy** is the default. Your original file is not changed unless you choose **Replace original**.
 - Export to PDF, PNG, JPG, plain text and DOCX (Word).
 - Export your highlights and notes as text.
+
+### More
+- **Print** through the system print dialog (phone and Windows).
+- **Read aloud** with the device's offline voice (PDFs, Word, Markdown, text, e-books).
+- **App lock** with fingerprint, face, device PIN or Windows Hello.
+- **EPUB e-books** open in the reader. Real page previews in the library.
+- **Take a photo** (phones) when creating a PDF from images.
 
 ### Open from a link
 - Paste or type an `https://` link to a PDF or any supported document. PdfReader shows the full address, downloads the

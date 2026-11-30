@@ -130,6 +130,15 @@ void paintAnnotation(Canvas canvas, Annotation a, SignatureImageCache? images) {
               ..lineTo(to.dx, to.dy)
               ..lineTo(w2.dx, w2.dy), paint);
           }
+        case ShapeKind.redact:
+          final r = normalizeRect(bounds);
+          canvas.drawRect(r, Paint()..color = const Color(0xE6000000));
+          canvas.drawRect(
+              r,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1
+                ..color = const Color(0xFFE53935));
         case ShapeKind.check:
         case ShapeKind.cross:
         case ShapeKind.dot:

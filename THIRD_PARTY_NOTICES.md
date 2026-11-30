@@ -35,6 +35,10 @@ In the app: **Settings** ▸ **Licenses**.
 | [markdown](https://pub.dev/packages/markdown) | 7.3.0 | BSD-3-Clause | Parsing Markdown files for the reader |
 | [xml](https://pub.dev/packages/xml) | 7.1.0 | MIT | Reading Word (.docx) documents |
 | [desktop_drop](https://pub.dev/packages/desktop_drop) | 0.8.0 | Apache-2.0 | Drag and drop files onto the desktop window |
+| [printing](https://pub.dev/packages/printing) | 5.15.1 | Apache-2.0 | System print dialog |
+| [flutter_tts](https://pub.dev/packages/flutter_tts) | 4.2.5 | MIT | Read aloud (device text-to-speech) |
+| [local_auth](https://pub.dev/packages/local_auth) | 3.0.2 | BSD-3-Clause | App lock |
+| [image_picker](https://pub.dev/packages/image_picker) | 1.2.4 | Apache-2.0 / BSD-3-Clause | Take a photo for Create PDF |
 | [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) (Regular, Bold) | — | SIL OFL 1.1 | Text in created PDFs |
 | [Dancing Script](https://github.com/googlefonts/DancingScript), [Great Vibes](https://github.com/googlefonts/great-vibes), [Caveat](https://github.com/googlefonts/caveat) | — | SIL OFL 1.1 | Typed signatures |
 

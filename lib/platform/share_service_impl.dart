@@ -74,6 +74,7 @@ class SharePlusShareService implements ShareService {
         '.xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         '.zip' => 'application/zip',
         '.docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        '.epub' => 'application/epub+zip',
         _ => 'application/octet-stream',
       };
 }

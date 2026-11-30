@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 
 /// What kind of document a file is. PDFs open in the viewer; everything else
 /// opens in the read-only reader (features/reader).
-enum DocumentKind { pdf, docx, markdown, text, sheet }
+enum DocumentKind { pdf, docx, markdown, text, sheet, epub }
 
 /// Bytes scanned for the `%PDF-` marker (same as the PDF service).
 const int kPdfHeaderScanBytes = 1024;
@@ -85,6 +85,7 @@ Future<DocumentKind?> sniffDocumentKind(String path, {String? displayName}) asyn
     return switch (zipOfficeKind(path)) {
       'word/document.xml' => DocumentKind.docx,
       'xl/workbook.xml' => DocumentKind.sheet,
+      'META-INF/container.xml' => DocumentKind.epub,
       _ => null,
     };
   }
@@ -106,7 +107,11 @@ String? zipOfficeKind(String path) {
     input = InputFileStream(path);
     var n = 0;
     for (final h in ZipDirectory().headers(input, files: false)) {
-      if (h.filename == 'word/document.xml' || h.filename == 'xl/workbook.xml') return h.filename;
+      if (h.filename == 'word/document.xml' ||
+          h.filename == 'xl/workbook.xml' ||
+          h.filename == 'META-INF/container.xml') {
+        return h.filename;
+      }
       if (++n >= kMaxSniffZipEntries) break;
     }
     return null;

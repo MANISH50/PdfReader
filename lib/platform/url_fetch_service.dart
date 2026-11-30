@@ -231,6 +231,7 @@ class UrlFetchService {
         'text/markdown' => '.md',
         'text/plain' => '.txt',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => '.docx',
+        'application/epub+zip' => '.epub',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => '.xlsx',
         _ => '',
       };
